@@ -21,3 +21,4 @@ Application de gestion de tontine **solidaire et équitable**, pensée pour le B
 ## Conception
 
 - 📄 [Cahier des charges](docs/cahier-des-charges.md)
+- 🗂️ [Modèle de données](docs/modele-de-donnees.md)
