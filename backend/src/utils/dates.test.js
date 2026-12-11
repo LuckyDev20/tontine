@@ -23,3 +23,9 @@ test('plusTardif', () => {
   assert.equal(plusTardif('2027-01-01', '2027-03-01'), '2027-03-01')
   assert.equal(plusTardif('2027-05-01', '2027-03-01'), '2027-05-01')
 })
+
+import { aujourdhuiIso } from './dates.js'
+
+test('aujourdhuiIso', () => {
+  assert.equal(aujourdhuiIso(new Date('2027-01-11T23:30:00Z')), '2027-01-11')
+})

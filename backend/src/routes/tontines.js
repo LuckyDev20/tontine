@@ -9,6 +9,7 @@ import {
   listerMesTontines,
   detailTontine,
 } from '../services/tontines.js'
+import { suiviDuMois } from '../services/suivi.js'
 
 export const routeTontines = Router()
 
@@ -44,4 +45,10 @@ routeTontines.post('/rejoindre', async (requete, reponse) => {
 routeTontines.get('/:id', async (requete, reponse) => {
   const { id } = valider(schemaId, requete.params)
   reponse.json(await detailTontine(requete.utilisateurId, id))
+})
+
+// GET /api/tontines/:id/suivi — suivi des paiements du mois en cours
+routeTontines.get('/:id/suivi', async (requete, reponse) => {
+  const { id } = valider(schemaId, requete.params)
+  reponse.json(await suiviDuMois(requete.utilisateurId, id))
 })

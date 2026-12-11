@@ -51,6 +51,25 @@ npm test
 | GET | `/api/tontines/invitation/:code` | **oui** | Voir une tontine avant de la rejoindre |
 | POST | `/api/tontines/rejoindre` | **oui** | Rejoindre : `code`, `accepterEngagement: true`. Le dernier membre déclenche le démarrage et le calendrier |
 | GET | `/api/tontines/:id` | **oui** | Détail : informations, membres et calendrier des tours |
+| GET | `/api/tontines/:id/suivi` | **oui** | Paiements du mois : tous les membres pour le responsable (avec téléphones et liste à relancer), sa propre ligne pour un membre |
+| POST | `/api/paiements` | **oui** | Déclarer un paiement : `objet` (`cotisation`, `penalite`, `caution`), `objetId`, `moyen`, `reference` |
+| GET | `/api/paiements/a-confirmer` | **oui** | Les paiements que je dois confirmer |
+| POST | `/api/paiements/:id/confirmer` | **oui** | Confirmer la réception |
+| POST | `/api/paiements/:id/rejeter` | **oui** | Refuser, avec un `motif` |
+| GET | `/api/notifications` | **oui** | Mes notifications (rappels, retards…) |
+| POST | `/api/notifications/lues` | **oui** | Tout marquer comme lu |
+
+## Tâches automatiques
+
+Le serveur lance les tâches du cycle mensuel au démarrage, puis toutes les heures :
+ouverture du mois (cotisations), pénalités de retard après le 10, clôture du mois, rappels.
+Elles sont **idempotentes** : les relancer ne crée aucun doublon.
+
+Pour les lancer à la main, ou **simuler une date** :
+```bash
+npm run taches                 # aujourd'hui
+npm run taches -- 2027-01-11   # comme si on était le 11 janvier 2027
+```
 
 Une route protégée exige l'en-tête `Authorization: Bearer <jeton>`.
 

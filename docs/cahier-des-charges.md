@@ -1,6 +1,6 @@
 # Cahier des charges — E-Tontine (nom provisoire)
 
-> Version 1.4 — Décembre 2026
+> Version 1.5 — Décembre 2026
 > Porteur du projet : Loukman Ouedraogo
 > Statut : **projet réel**, destiné à être utilisé par de vraies tontines
 
@@ -69,7 +69,7 @@ dans le code et dans les tests.
 - **RG-15** — Chaque échange est **enregistré et visible** par tous les membres (qui a cédé, à qui, quand), et le calendrier est mis à jour.
 
 ### 4.4 Retards et pénalités
-- **RG-16** — Un paiement confirmé **après le 10** est considéré **en retard**.
+- **RG-16** — Un paiement **déclaré après le 10** est considéré **en retard**. C'est la date de **déclaration** qui compte (prouvée par la référence de la transaction), et non celle de la confirmation : un membre qui paie le 9 n'est pas pénalisé si le bénéficiaire confirme le 12. Si sa déclaration est refusée, il est en retard.
 - **RG-17** — Chaque retard entraîne une **pénalité de 5 % du montant mensuel**, ajoutée à la **cotisation suivante**.
 - **RG-18** — Les pénalités se **cumulent** : trois mois de retard = trois pénalités.
 - **RG-19** — Si le retard a lieu le dernier mois du cycle, la pénalité est due immédiatement.
@@ -134,7 +134,7 @@ Fonctionnement prévu, en deux étapes :
 
 | Version | Fonctionnement |
 |---|---|
-| **V1 — Paiement déclaré** | Le membre paie avec son téléphone, puis saisit dans l'application la **référence de la transaction** Orange Money. Le destinataire (ou le responsable) **confirme la réception**. La date de confirmation fait foi pour le calcul des retards. |
+| **V1 — Paiement déclaré** | Le membre paie avec son téléphone, puis saisit dans l'application la **référence de la transaction** Orange Money. Le destinataire (ou le responsable) **confirme la réception**, ou la **refuse** avec un motif. La date de **déclaration** fait foi pour le calcul des retards (RG-16). |
 | **V2 — Paiement intégré** | Paiement lancé directement depuis l'application, grâce à l'API marchande d'Orange Money ou à un agrégateur de paiement. Nécessite un compte marchand et un contrat. |
 
 **Circuit de l'argent :**

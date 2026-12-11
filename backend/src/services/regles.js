@@ -33,3 +33,26 @@ export function verifierDroitGarantie(situation) {
 export function calculerCommission(cagnotte, tauxPointsDeBase) {
   return Math.round((cagnotte * tauxPointsDeBase) / 10_000)
 }
+
+// Pénalité de retard : 5 % du montant mensuel (RG-17). 10 000 F → 500 F
+export const TAUX_PENALITE = 500 // points de base
+
+export function calculerPenalite(montantMensuel) {
+  return Math.round((montantMensuel * TAUX_PENALITE) / 10_000)
+}
+
+// Un paiement est en retard s'il a été DÉCLARÉ après la date limite (RG-16).
+// On retient la date de déclaration, prouvée par la référence Orange Money, et non celle
+// de la confirmation : un membre qui paie le 9 ne doit pas être pénalisé parce que
+// le bénéficiaire a confirmé le 12.
+export function estEnRetard(dateDeclarationIso, dateLimiteIso) {
+  return dateDeclarationIso.slice(0, 10) > dateLimiteIso
+}
+
+// Situation d'une cotisation, telle qu'on l'affiche au membre et au responsable
+export function situationCotisation({ statut, paiementEnAttente, dateLimite, aujourdhui }) {
+  if (statut === 'payee' || statut === 'payee_en_retard') return 'payee'
+  if (paiementEnAttente) return 'en_attente_confirmation'
+  if (statut === 'impayee') return 'impayee'
+  return aujourdhui > dateLimite ? 'en_retard' : 'a_payer'
+}

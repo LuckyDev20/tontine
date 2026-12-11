@@ -25,3 +25,8 @@ export function dateLimite(moisIso, jour) {
 export function plusTardif(a, b) {
   return a > b ? a : b
 }
+
+// Date du jour "AAAA-MM-JJ", en heure de Ouagadougou (GMT)
+export function aujourdhuiIso(date = new Date()) {
+  return date.toISOString().slice(0, 10)
+}

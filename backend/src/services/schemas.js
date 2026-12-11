@@ -80,3 +80,26 @@ export const schemaRejoindre = z.object({
 export const schemaId = z.object({
   id: z.coerce.number().int().positive('Identifiant invalide'),
 })
+
+// ----- Paiements -----
+
+export const schemaDeclaration = z
+  .object({
+    objet: z.enum(['cotisation', 'penalite', 'caution'], {
+      errorMap: () => ({ message: 'On peut déclarer le paiement d\'une cotisation, d\'une pénalité ou d\'une caution' }),
+    }),
+    objetId: z.number({ required_error: 'objetId est obligatoire' }).int().positive(),
+    moyen: z.enum(['orange_money', 'moov_money', 'carte', 'especes'], {
+      errorMap: () => ({ message: 'Moyen de paiement inconnu' }),
+    }),
+    reference: z.string().trim().min(4, 'Référence trop courte').max(100).optional(),
+  })
+  // Pour Orange Money et Moov Money, la référence reçue par SMS est la preuve du paiement
+  .refine((d) => !['orange_money', 'moov_money'].includes(d.moyen) || d.reference, {
+    message: 'La référence de la transaction est obligatoire pour un paiement mobile',
+    path: ['reference'],
+  })
+
+export const schemaRejet = z.object({
+  motif: z.string({ required_error: 'Indiquez pourquoi vous refusez ce paiement' }).trim().min(3).max(300),
+})

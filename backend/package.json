@@ -9,7 +9,8 @@
     "start": "node --env-file=.env src/server.js",
     "migrer": "node --env-file=.env src/db/migrer.js",
     "test": "node --test",
-    "scenario": "node scripts/scenario.js"
+    "scenario": "node scripts/scenario.js",
+    "taches": "node --env-file=.env scripts/taches.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
