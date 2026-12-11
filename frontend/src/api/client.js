@@ -34,14 +34,33 @@ export class ErreurApi extends Error {
 // Événement envoyé quand le serveur refuse le jeton (expiré, mot de passe changé…)
 export const EVENEMENT_DECONNEXION = 'etontine:deconnexion'
 
+// Adresse de l'API.
+// - En développement : vide, donc "/api/..." sur la même adresse, et Vite transmet au backend.
+// - En ligne : VITE_API_URL (ex. https://e-tontine-api.onrender.com), lue au moment du build.
+const BASE_API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
+// Le serveur gratuit s'endort : son réveil prend environ une minute.
+// Si une requête dure plus de 4 secondes, on prévient l'interface pour afficher un message.
+export const EVENEMENT_LENTEUR = 'etontine:lenteur'
+let requetesLentes = 0
+function signalerLenteur(delta) {
+  requetesLentes += delta
+  window.dispatchEvent(new CustomEvent(EVENEMENT_LENTEUR, { detail: requetesLentes > 0 }))
+}
+
 export async function api(chemin, { methode = 'GET', corps } = {}) {
   const entetes = { 'Content-Type': 'application/json' }
   const jetonActuel = jeton.lire()
   if (jetonActuel) entetes.Authorization = `Bearer ${jetonActuel}`
 
   let reponse
+  let lente = false
+  const minuteur = setTimeout(() => {
+    lente = true
+    signalerLenteur(+1)
+  }, 4000)
   try {
-    reponse = await fetch(`/api${chemin}`, {
+    reponse = await fetch(`${BASE_API}/api${chemin}`, {
       method: methode,
       headers: entetes,
       body: corps === undefined ? undefined : JSON.stringify(corps),
@@ -49,6 +68,9 @@ export async function api(chemin, { methode = 'GET', corps } = {}) {
   } catch {
     // fetch échoue seulement si le serveur est injoignable (pas de réseau, serveur arrêté)
     throw new ErreurApi(0, 'Impossible de joindre le serveur. Vérifiez votre connexion internet.')
+  } finally {
+    clearTimeout(minuteur)
+    if (lente) signalerLenteur(-1)
   }
 
   const donnees = await reponse.json().catch(() => ({}))

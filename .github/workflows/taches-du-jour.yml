@@ -1,0 +1,33 @@
+# Lance chaque jour les tâches d'E-Tontine sur le serveur en ligne :
+# ouvrir le mois, détecter les retards, créer les pénalités, envoyer les rappels…
+#
+# Pourquoi ici ? Le serveur gratuit (Render) s'endort après 15 minutes sans visite :
+# son planificateur interne ne tourne alors plus. GitHub, lui, appelle l'API chaque jour.
+#
+# À configurer une fois dans GitHub : Settings > Secrets and variables > Actions
+#   API_URL     → l'adresse du backend, ex. https://e-tontine-api.onrender.com
+#   TACHES_CLE  → la même clé que la variable TACHES_CLE de Render
+
+name: Tâches du jour
+
+on:
+  schedule:
+    # Tous les jours à 00:20 et 06:20 UTC (même heure qu'à Ouagadougou).
+    # Deux passages : si le premier échoue (serveur lent à se réveiller), le second rattrape.
+    - cron: '20 0,6 * * *'
+  workflow_dispatch: # bouton « Run workflow » pour le lancer à la main
+
+jobs:
+  taches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Réveiller le serveur
+        # Le premier appel peut prendre environ une minute (réveil de Render)
+        run: curl --silent --show-error --max-time 120 --retry 3 --retry-delay 20 --retry-all-errors "${{ secrets.API_URL }}/api/sante"
+
+      - name: Lancer les tâches du jour
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 --retry 2 --retry-delay 30 \
+            -X POST "${{ secrets.API_URL }}/api/taches" \
+            -H "Authorization: Bearer ${{ secrets.TACHES_CLE }}"

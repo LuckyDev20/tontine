@@ -6,13 +6,17 @@ import { routeTontines } from './routes/tontines.js'
 import { routePaiements } from './routes/paiements.js'
 import { routeNotifications } from './routes/notifications.js'
 import { routeEchanges } from './routes/echanges.js'
+import { routeTaches } from './routes/taches.js'
+import { config } from './config.js'
 import { ErreurApi } from './utils/erreurs.js'
 
 // L'application Express : on y branche les "middlewares" (traitements communs à toutes les requêtes)
 // et les routes. Elle est séparée de server.js pour pouvoir la tester sans démarrer de serveur.
 export const app = express()
 
-app.use(cors()) // autorise le frontend (sur une autre adresse) à appeler l'API
+// CORS : seul le site E-Tontine (FRONTEND_URL) a le droit d'appeler l'API depuis un navigateur.
+// En ligne, le frontend (Vercel) et l'API (Render) ont des adresses différentes.
+app.use(cors({ origin: config.originesAutorisees }))
 app.use(express.json({ limit: '100kb' })) // lit le corps JSON, avec une taille maximale
 
 app.use('/api/sante', routeSante)
@@ -21,6 +25,7 @@ app.use('/api/tontines', routeTontines)
 app.use('/api/paiements', routePaiements)
 app.use('/api/notifications', routeNotifications)
 app.use('/api/echanges', routeEchanges)
+app.use('/api/taches', routeTaches)
 
 // Aucune route ne correspond : erreur 404
 app.use((requete, reponse) => {

@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variables locales (pas de secret ici, mais bonne habitude)
+.env

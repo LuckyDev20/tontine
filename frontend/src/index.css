@@ -1286,3 +1286,32 @@ h2.texte-fort {
   margin: 0;
   font-size: 15px;
 }
+
+/* Bandeau « le serveur se réveille » (hébergement gratuit) */
+.reveil {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--texte-titre);
+  color: #fff;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.25);
+}
+
+.reveil__point {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--orange);
+  animation: pulsation 1s ease-in-out infinite;
+}
