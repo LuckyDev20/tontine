@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { valider } from '../utils/validation.js'
 import { authentifier } from '../middlewares/authentifier.js'
+import { actionSensible } from '../middlewares/actionSensible.js'
 import { schemaDeclaration, schemaRejet, schemaId } from '../services/schemas.js'
 import { declarerPaiement, confirmerPaiement, rejeterPaiement, paiementsAConfirmer } from '../services/paiements.js'
 
@@ -19,13 +20,13 @@ routePaiements.get('/a-confirmer', async (requete, reponse) => {
 })
 
 // POST /api/paiements/:id/confirmer — j'ai bien reçu l'argent
-routePaiements.post('/:id/confirmer', async (requete, reponse) => {
+routePaiements.post('/:id/confirmer', actionSensible, async (requete, reponse) => {
   const { id } = valider(schemaId, requete.params)
   reponse.json({ paiement: await confirmerPaiement(requete.utilisateurId, id) })
 })
 
 // POST /api/paiements/:id/rejeter — je n'ai pas reçu l'argent (avec un motif)
-routePaiements.post('/:id/rejeter', async (requete, reponse) => {
+routePaiements.post('/:id/rejeter', actionSensible, async (requete, reponse) => {
   const { id } = valider(schemaId, requete.params)
   const { motif } = valider(schemaRejet, requete.body)
   reponse.json({ paiement: await rejeterPaiement(requete.utilisateurId, id, motif) })

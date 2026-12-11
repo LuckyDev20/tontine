@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { valider } from '../utils/validation.js'
 import { authentifier } from '../middlewares/authentifier.js'
+import { actionSensible } from '../middlewares/actionSensible.js'
 import { schemaId } from '../services/schemas.js'
 import { seProposer, confirmerEchange, annulerEchange } from '../services/echanges.js'
 
@@ -14,7 +15,7 @@ routeEchanges.post('/:id/volontaire', async (requete, reponse) => {
 })
 
 // POST /api/echanges/:id/confirmer — le responsable confirme : les tours sont échangés (RG-12)
-routeEchanges.post('/:id/confirmer', async (requete, reponse) => {
+routeEchanges.post('/:id/confirmer', actionSensible, async (requete, reponse) => {
   const { id } = valider(schemaId, requete.params)
   reponse.json({ echange: await confirmerEchange(requete.utilisateurId, id) })
 })

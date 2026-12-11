@@ -2,7 +2,7 @@
 
 Application de gestion de tontine **solidaire et équitable**, pensée pour le Burkina Faso et l'Afrique de l'Ouest.
 
-🚧 Projet en cours de conception.
+🚧 Projet en cours de développement : le backend (API) est terminé, l'interface est en cours de conception.
 
 ## Le principe
 
@@ -22,3 +22,6 @@ Application de gestion de tontine **solidaire et équitable**, pensée pour le B
 
 - 📄 [Cahier des charges](docs/cahier-des-charges.md)
 - 🗂️ [Modèle de données](docs/modele-de-donnees.md)
+- 🧭 [Parcours utilisateurs et écrans](docs/parcours-utilisateurs.md)
+- 🎨 [Maquettes de l'application sur Figma](https://www.figma.com/design/nEL6e5CMSVbXokjFSjkRzj)
+- 🗺️ [Schéma de la base sur FigJam](https://www.figma.com/board/iXp5ISL5UuxLIcEPgtGOzp)

@@ -5,7 +5,7 @@ import { config } from '../config.js'
 import { ErreurApi } from '../utils/erreurs.js'
 
 // Coût du hachage : plus il est élevé, plus il est lent de tester des millions de mots de passe.
-const COUT_HACHAGE = 12
+export const COUT_HACHAGE = 12
 
 // Un hachage factice, utilisé quand le numéro n'existe pas : la réponse prend alors le même temps
 // que pour un vrai compte, et on ne peut pas deviner quels numéros sont inscrits.
@@ -14,7 +14,7 @@ const HACHAGE_FACTICE = bcrypt.hashSync('mot-de-passe-factice', COUT_HACHAGE)
 // Les informations d'un utilisateur qu'on peut renvoyer (jamais le hachage du mot de passe !)
 const COLONNES_PUBLIQUES = 'id, telephone, nom, prenom, email, identite_verifiee, cree_le'
 
-function creerJeton(utilisateur) {
+export function creerJeton(utilisateur) {
   // "sub" (subject) est le nom standard du champ qui identifie l'utilisateur dans un JWT
   return jwt.sign({ sub: String(utilisateur.id) }, config.jwtSecret, { expiresIn: config.jwtDuree })
 }
@@ -74,10 +74,12 @@ export async function trouverUtilisateur(id) {
   return rows[0] ?? null
 }
 
+// Vérifie la signature et la date d'expiration du jeton.
+// Renvoie l'identifiant de l'utilisateur et la date d'émission du jeton (en secondes).
 export function verifierJeton(jeton) {
   try {
     const contenu = jwt.verify(jeton, config.jwtSecret)
-    return Number(contenu.sub)
+    return { utilisateurId: Number(contenu.sub), emisLe: contenu.iat }
   } catch {
     throw new ErreurApi(401, 'Session expirée ou invalide, reconnectez-vous')
   }

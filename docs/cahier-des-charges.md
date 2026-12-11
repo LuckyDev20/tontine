@@ -1,6 +1,6 @@
 # Cahier des charges — E-Tontine (nom provisoire)
 
-> Version 1.5 — Décembre 2026
+> Version 1.6 — Décembre 2026
 > Porteur du projet : Loukman Ouedraogo
 > Statut : **projet réel**, destiné à être utilisé par de vraies tontines
 
@@ -122,6 +122,16 @@ dans le code et dans les tests.
   - Exemple : 5 membres à 10 000 F. Ali, prévu au 4e mois, part après 2 mois : il a versé 20 000 F. Les bénéficiaires des mois 1 et 2 lui rendent chacun 10 000 F, et le cycle dure 4 mois au lieu de 5.
 - **RG-39** — **Un membre qui a déjà reçu** la cagnotte ne peut pas être remplacé (son remplaçant cotiserait sans jamais recevoir). Il doit **payer ses cotisations restantes**, en une fois ou selon le calendrier. Sa caution est utilisée en premier. À défaut, il est traité comme un impayé (RG-29 à RG-35).
 
+### 4.10 Accès au compte et mot de passe oublié
+Objectif : permettre de retrouver l'accès **sans frais d'envoi de SMS**.
+- **RG-40** — **Connexion longue** : sur son téléphone, l'utilisateur reste connecté **90 jours**, pour avoir rarement besoin de son mot de passe.
+- **RG-41** — **Réinitialisation par le responsable** : le responsable (ou le suppléant) d'une tontine peut générer, pour un membre de cette tontine, un **code à 6 chiffres** à usage unique, valable **15 minutes**. Il le transmet de vive voix ou par WhatsApp. Il ne voit jamais le mot de passe.
+- **RG-42** — **Réinitialisation par email** : un utilisateur qui a renseigné son email peut recevoir lui-même un code par email. Le message affiché est toujours le même, que le numéro existe ou non (on ne révèle pas qui est inscrit).
+- **RG-43** — Un code est refusé après **5 essais incorrects**. On ne peut pas demander plus de **3 codes par heure** pour un même compte.
+- **RG-44** — Après une réinitialisation : le membre est **prévenu** ; toutes ses anciennes connexions sont **déconnectées** ; l'action est inscrite au **journal**.
+- **RG-45** — Pendant les **24 heures** qui suivent une réinitialisation, les actions sensibles sont **bloquées** : confirmer ou refuser un paiement reçu, céder son tour, quitter une tontine. Cela limite les dégâts si un responsable malhonnête prenait le contrôle d'un compte.
+- **Plus tard** : réinitialisation par SMS, quand l'application aura des revenus.
+
 ## 5. Paiements
 
 Les membres paient principalement par **Orange Money** (et éventuellement d'autres moyens : Moov Money, carte).
@@ -150,7 +160,7 @@ Fonctionnement prévu, en deux étapes :
 
 | Priorité | Fonctionnalités |
 |---|---|
-| **Must** (V1 indispensable) | Inscription et connexion · Vérification d'identité du responsable · Suppléant · Créer une tontine (garantie ou simple, responsable participant ou non) · Caution, dettes et engagement électronique · Départ d'un membre et remboursements · Suivi des paiements du mois pour le responsable (payé / pas encore payé / en retard) avec appel direct · Inviter et rejoindre · Tableau de bord membre (paiements, retards, pénalités, tour) · Tableau de bord responsable · Déclaration et confirmation des paiements · Calcul automatique des retards et pénalités · Calendrier des tours selon l'ordre d'inscription · Cession de tour et volontariat · Redistribution des pénalités en fin de cycle · Rappels par notification dans l'application et par email |
+| **Must** (V1 indispensable) | Inscription et connexion · Mot de passe oublié (responsable, email) · Vérification d'identité du responsable · Suppléant · Créer une tontine (garantie ou simple, responsable participant ou non) · Caution, dettes et engagement électronique · Départ d'un membre et remboursements · Suivi des paiements du mois pour le responsable (payé / pas encore payé / en retard) avec appel direct · Inviter et rejoindre · Tableau de bord membre (paiements, retards, pénalités, tour) · Tableau de bord responsable · Déclaration et confirmation des paiements · Calcul automatique des retards et pénalités · Calendrier des tours selon l'ordre d'inscription · Cession de tour et volontariat · Redistribution des pénalités en fin de cycle · Rappels par notification dans l'application et par email |
 | **Should** (important) | Application installable sur téléphone (PWA) avec notifications · Historique complet et exportable · Fonctionnement correct avec une connexion lente |
 | **Could** (plus tard) | Paiement Orange Money intégré (V2) · Cagnotte sous séquestre chez un prestataire agréé · Rappels par SMS ou WhatsApp · Version anglaise · Application mobile native (React Native) |
 | **Won't** (pas prévu) | L'application qui détient ou transfère l'argent elle-même · Prêts entre membres |

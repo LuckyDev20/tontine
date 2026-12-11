@@ -27,6 +27,27 @@ export const schemaInscription = z.object({
     .max(72, 'Le mot de passe ne doit pas dépasser 72 caractères'), // limite de bcrypt
 })
 
+const nouveauMotDePasse = z
+  .string({ required_error: 'Le mot de passe est obligatoire' })
+  .min(8, 'Le mot de passe doit contenir au moins 8 caractères')
+  .max(72, 'Le mot de passe ne doit pas dépasser 72 caractères')
+
+export const schemaCodeResponsable = z.object({
+  tontineId: z.number({ required_error: 'tontineId est obligatoire' }).int().positive(),
+  adhesionId: z.number({ required_error: 'adhesionId est obligatoire' }).int().positive(),
+})
+
+export const schemaDemandeEmail = z.object({ telephone })
+
+export const schemaValidationCode = z.object({
+  telephone,
+  // On accepte "482 913" ou "482913"
+  code: z.string({ required_error: 'Le code est obligatoire' })
+    .transform((v) => v.replace(/\s/g, ''))
+    .pipe(z.string().regex(/^\d{6}$/, 'Le code contient 6 chiffres')),
+  nouveauMotDePasse,
+})
+
 export const schemaConnexion = z.object({
   telephone,
   motDePasse: z.string({ required_error: 'Le mot de passe est obligatoire' }).min(1),

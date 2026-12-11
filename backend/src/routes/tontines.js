@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { valider } from '../utils/validation.js'
 import { authentifier } from '../middlewares/authentifier.js'
+import { actionSensible } from '../middlewares/actionSensible.js'
 import { schemaCreationTontine, schemaCode, schemaRejoindre, schemaId } from '../services/schemas.js'
 import {
   creerTontine,
@@ -57,7 +58,7 @@ routeTontines.get('/:id/suivi', async (requete, reponse) => {
 })
 
 // POST /api/tontines/:id/echanges — céder mon tour du mois prochain (RG-10)
-routeTontines.post('/:id/echanges', async (requete, reponse) => {
+routeTontines.post('/:id/echanges', actionSensible, async (requete, reponse) => {
   const { id } = valider(schemaId, requete.params)
   reponse.status(201).json({ echange: await cederTour(requete.utilisateurId, id) })
 })
@@ -69,7 +70,7 @@ routeTontines.get('/:id/echanges', async (requete, reponse) => {
 })
 
 // POST /api/tontines/:id/quitter — quitter la tontine (RG-38, RG-39)
-routeTontines.post('/:id/quitter', async (requete, reponse) => {
+routeTontines.post('/:id/quitter', actionSensible, async (requete, reponse) => {
   const { id } = valider(schemaId, requete.params)
   reponse.json(await quitterTontine(requete.utilisateurId, id))
 })

@@ -19,5 +19,11 @@ export const config = {
   port: Number(lire('PORT', '3000')),
   databaseUrl: lire('DATABASE_URL'),
   jwtSecret,
-  jwtDuree: lire('JWT_DUREE', '7d'),
+  jwtDuree: lire('JWT_DUREE', '90d'), // connexion longue sur le téléphone (RG-40)
+  // Adresse de l'interface : sert à construire les liens d'invitation
+  frontendUrl: lire('FRONTEND_URL', 'http://localhost:5173'),
+  // Envoi des emails : tant qu'aucun service n'est configuré, ils sont affichés dans le terminal
+  emailApiUrl: process.env.EMAIL_API_URL ?? '',
+  emailApiCle: process.env.EMAIL_API_CLE ?? '',
+  emailExpediteur: process.env.EMAIL_EXPEDITEUR ?? 'E-Tontine <no-reply@e-tontine.local>',
 }

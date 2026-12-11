@@ -55,10 +55,12 @@ export async function suiviDuMois(utilisateurId, tontineId, aujourdhui = aujourd
                        AND p.confirme_le IS NULL AND p.rejete_le IS NULL) AS paiement_en_attente,
             ca.id AS caution_id, ca.statut AS statut_caution, ca.montant AS montant_caution,
             ca.montant_disponible AS caution_disponible,
+            ca.montant - ca.montant_disponible AS caution_a_verser,
             COALESCE((SELECT json_agg(json_build_object('id', pe.id, 'montant', pe.montant) ORDER BY pe.id)
                         FROM penalite pe WHERE pe.adhesion_id = a.id AND pe.statut = 'due'), '[]') AS penalites_dues,
             COALESCE((SELECT json_agg(json_build_object('id', d.id, 'montant', d.montant, 'motif', d.motif,
-                                                        'creancier', uc.prenom || ' ' || uc.nom) ORDER BY d.id)
+                                                        'creancier', uc.prenom || ' ' || uc.nom,
+                                                        'creancier_telephone', uc.telephone) ORDER BY d.id)
                         FROM dette d JOIN utilisateur uc ON uc.id = d.creancier_id
                        WHERE d.debiteur_id = a.id AND d.statut = 'ouverte'), '[]') AS dettes_ouvertes
        FROM adhesion a
@@ -110,6 +112,30 @@ export async function suiviDuMois(utilisateurId, tontineId, aujourdhui = aujourd
     versementsAFaire = versements
   }
 
+  // À qui payer, avec le numéro (pour Orange Money) : uniquement les personnes que l'utilisateur
+  // doit payer lui-même. Le reste des numéros reste réservé au responsable (RG-24b).
+  let payerA
+  if (role.adhesionId) {
+    const { rows: contacts } = await pool.query(
+      `SELECT ub.prenom AS b_prenom, ub.nom AS b_nom, ub.telephone AS b_telephone,
+              ur.prenom AS r_prenom, ur.nom AS r_nom, ur.telephone AS r_telephone
+         FROM tontine tn
+         JOIN utilisateur ur ON ur.id = tn.responsable_id
+         LEFT JOIN tour t ON t.id = $2
+         LEFT JOIN adhesion ab ON ab.id = t.beneficiaire_id
+         LEFT JOIN utilisateur ub ON ub.id = ab.utilisateur_id
+        WHERE tn.id = $1`,
+      [tontineId, tour?.id ?? null],
+    )
+    const c = contacts[0]
+    payerA = {
+      // la cotisation du mois va au bénéficiaire
+      cotisation: c.b_prenom ? { prenom: c.b_prenom, nom: c.b_nom, telephone: c.b_telephone } : null,
+      // la caution et les pénalités vont au responsable
+      responsable: { prenom: c.r_prenom, nom: c.r_nom, telephone: c.r_telephone },
+    }
+  }
+
   // Ce que les autres me doivent (remboursements, impayés…)
   const { rows: mesCreances } = await pool.query(
     `SELECT d.id, d.motif, d.montant, u.prenom AS debiteur_prenom, u.nom AS debiteur_nom
@@ -119,5 +145,5 @@ export async function suiviDuMois(utilisateurId, tontineId, aujourdhui = aujourd
     [tontineId, utilisateurId],
   )
 
-  return { tour, role, membres, resume, versements_a_faire: versementsAFaire, mes_creances: mesCreances }
+  return { tour, role, membres, resume, payer_a: payerA, versements_a_faire: versementsAFaire, mes_creances: mesCreances }
 }

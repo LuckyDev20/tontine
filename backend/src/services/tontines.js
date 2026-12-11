@@ -3,7 +3,11 @@ import { ErreurApi } from '../utils/erreurs.js'
 import { genererCodeInvitation } from '../utils/codeInvitation.js'
 import { premierDuMoisSuivant, plusTardif } from '../utils/dates.js'
 import { genererCalendrier } from './calendrier.js'
-import { verifierDroitGarantie, TAUX_COMMISSION_GARANTIE } from './regles.js'
+import { verifierDroitGarantie, raisonsRefusGarantie, TAUX_COMMISSION_GARANTIE } from './regles.js'
+import { config } from '../config.js'
+
+// Lien à partager sur WhatsApp pour rejoindre une tontine
+export const lienInvitation = (code) => `${config.frontendUrl}/rejoindre/${code}`
 
 // ---------------------------------------------------------------------------
 // Création d'une tontine (RG-01 à RG-04, RG-26 à RG-31d)
@@ -57,7 +61,7 @@ export async function creerTontine(responsableId, donnees) {
         if (responsableParticipe) {
           await ajouterMembre(client, tontine, responsableId, 1)
         }
-        return tontine
+        return { ...tontine, lien_invitation: lienInvitation(tontine.code_invitation) }
       })
     } catch (erreur) {
       const doublonDeCode = erreur.code === '23505' && erreur.constraint === 'tontine_code_invitation_key'
@@ -243,9 +247,29 @@ export async function detailTontine(utilisateurId, tontineId) {
       ...tontine,
       // Le code d'invitation n'est utile qu'au responsable, qui le partage
       code_invitation: estResponsable ? tontine.code_invitation : undefined,
+      lien_invitation: estResponsable ? lienInvitation(tontine.code_invitation) : undefined,
     },
     mon_role: { responsable: estResponsable, suppleant: estSuppleant, membre: estMembre },
     membres,
     tours: tours.rows,
   }
+}
+
+// ---------------------------------------------------------------------------
+// Ce que l'utilisateur a le droit de faire (sert à l'interface)
+// ---------------------------------------------------------------------------
+export async function droitsUtilisateur(utilisateurId) {
+  const { rows } = await pool.query(
+    `SELECT u.identite_verifiee,
+            (SELECT count(*)::int FROM tontine t WHERE t.responsable_id = u.id AND t.statut = 'terminee') AS terminees
+       FROM utilisateur u WHERE u.id = $1`,
+    [utilisateurId],
+  )
+  // La cagnotte est vérifiée à la création : ici, on regarde seulement l'identité et l'expérience
+  const raisons = raisonsRefusGarantie({
+    identiteVerifiee: rows[0].identite_verifiee,
+    nombreTontinesTerminees: rows[0].terminees,
+    cagnotte: 0,
+  })
+  return { tontine_garantie: raisons.length === 0, raisons_refus_garantie: raisons }
 }

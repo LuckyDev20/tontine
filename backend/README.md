@@ -45,7 +45,13 @@ npm test
 | GET | `/api/sante` | non | Vérifie que l'API et la base fonctionnent |
 | POST | `/api/auth/inscription` | non | Crée un compte : `telephone`, `nom`, `prenom`, `motDePasse`, `email` (facultatif) |
 | POST | `/api/auth/connexion` | non | Se connecter : `telephone`, `motDePasse`. Renvoie un jeton |
-| GET | `/api/auth/moi` | **oui** | Renvoie l'utilisateur connecté |
+| GET | `/api/auth/moi` | **oui** | Renvoie l'utilisateur connecté et ses droits (`tontine_garantie`) |
+| POST | `/api/auth/reinitialisation/responsable` | **oui** | Le responsable génère un code pour un membre : `tontineId`, `adhesionId` |
+| POST | `/api/auth/reinitialisation/email` | non | Recevoir un code par email : `telephone`. Réponse toujours identique |
+| POST | `/api/auth/reinitialisation/valider` | non | `telephone`, `code` (6 chiffres), `nouveauMotDePasse`. Renvoie un jeton |
+
+> Après une réinitialisation : les anciennes connexions sont fermées, et pendant 24 h il est impossible de confirmer ou refuser un paiement, de céder son tour ou de quitter une tontine (RG-44, RG-45).
+> En développement, sans `EMAIL_API_URL`, l'email est affiché dans le terminal du serveur.
 | GET | `/api/tontines` | **oui** | Mes tontines (gérées ou dont je suis membre) |
 | POST | `/api/tontines` | **oui** | Créer une tontine : `nom`, `montantMensuel`, `nombreMembres`, `moisDebut` (AAAA-MM), `type` (`simple` ou `garantie`), `responsableParticipe`, `accepterEngagement` |
 | GET | `/api/tontines/invitation/:code` | **oui** | Voir une tontine avant de la rejoindre |
