@@ -30,3 +30,16 @@ export function plusTardif(a, b) {
 export function aujourdhuiIso(date = new Date()) {
   return date.toISOString().slice(0, 10)
 }
+
+// Ajoute n jours à "AAAA-MM-JJ"
+export function ajouterJours(dateIso, n) {
+  const date = new Date(`${dateIso}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + n)
+  return date.toISOString().slice(0, 10)
+}
+
+// "2027-01-11" → "11/01/2027"
+export function formatDate(dateIso) {
+  const [annee, mois, jour] = dateIso.slice(0, 10).split('-')
+  return `${jour}/${mois}/${annee}`
+}

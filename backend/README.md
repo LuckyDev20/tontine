@@ -52,17 +52,32 @@ npm test
 | POST | `/api/tontines/rejoindre` | **oui** | Rejoindre : `code`, `accepterEngagement: true`. Le dernier membre déclenche le démarrage et le calendrier |
 | GET | `/api/tontines/:id` | **oui** | Détail : informations, membres et calendrier des tours |
 | GET | `/api/tontines/:id/suivi` | **oui** | Paiements du mois : tous les membres pour le responsable (avec téléphones et liste à relancer), sa propre ligne pour un membre |
-| POST | `/api/paiements` | **oui** | Déclarer un paiement : `objet` (`cotisation`, `penalite`, `caution`), `objetId`, `moyen`, `reference` |
+| POST | `/api/paiements` | **oui** | Déclarer un paiement : `objet` (`cotisation`, `penalite`, `caution`, `dette`, `versement`), `objetId`, `moyen`, `reference` |
 | GET | `/api/paiements/a-confirmer` | **oui** | Les paiements que je dois confirmer |
 | POST | `/api/paiements/:id/confirmer` | **oui** | Confirmer la réception |
 | POST | `/api/paiements/:id/rejeter` | **oui** | Refuser, avec un `motif` |
+| POST | `/api/tontines/:id/echanges` | **oui** | Céder mon tour du mois prochain |
+| GET | `/api/tontines/:id/echanges` | **oui** | Les échanges de tours de la tontine |
+| POST | `/api/echanges/:id/volontaire` | **oui** | Me porter volontaire (le premier est retenu) |
+| POST | `/api/echanges/:id/confirmer` | **oui** | Le responsable confirme : les tours sont échangés |
+| POST | `/api/echanges/:id/annuler` | **oui** | Annuler un échange |
+| POST | `/api/tontines/:id/quitter` | **oui** | Quitter la tontine (si on n'a pas encore reçu la cagnotte) |
+| PUT | `/api/tontines/:id/suppleant` | **oui** | Le responsable désigne son suppléant : `adhesionId` |
 | GET | `/api/notifications` | **oui** | Mes notifications (rappels, retards…) |
 | POST | `/api/notifications/lues` | **oui** | Tout marquer comme lu |
 
 ## Tâches automatiques
 
 Le serveur lance les tâches du cycle mensuel au démarrage, puis toutes les heures :
-ouverture du mois (cotisations), pénalités de retard après le 10, clôture du mois, rappels.
+1. clôture du mois précédent ;
+2. traitement des impayés : caution, garantie du responsable, dettes, suspension après deux impayés ;
+3. report du tour d'un membre suspendu ;
+4. ouverture du nouveau mois (cotisations) ;
+5. pénalités de retard après le 10 ;
+6. commission de 3 % des tontines garanties, prélevée sur la caution après 48 heures ;
+7. annulation des échanges de tours expirés ;
+8. fin du cycle : redistribution des pénalités aux membres ponctuels, restitution des cautions ;
+9. rappels et alertes.
 Elles sont **idempotentes** : les relancer ne crée aucun doublon.
 
 Pour les lancer à la main, ou **simuler une date** :

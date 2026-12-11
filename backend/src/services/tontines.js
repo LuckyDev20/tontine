@@ -95,7 +95,7 @@ export async function apercuInvitation(code) {
     `SELECT t.id, t.nom, t.montant_mensuel, t.nombre_membres, t.date_debut, t.jour_limite,
             t.type, t.taux_commission, t.statut,
             u.prenom AS responsable_prenom, u.nom AS responsable_nom,
-            (SELECT count(*)::int FROM adhesion a WHERE a.tontine_id = t.id) AS nombre_inscrits
+            (SELECT count(*)::int FROM adhesion a WHERE a.tontine_id = t.id AND a.statut <> 'parti') AS nombre_inscrits
        FROM tontine t
        JOIN utilisateur u ON u.id = t.responsable_id
       WHERE t.code_invitation = $1`,
@@ -123,19 +123,24 @@ export async function rejoindreTontine(utilisateurId, code) {
     if (!tontine) throw new ErreurApi(404, 'Aucune tontine ne correspond à ce code')
     if (tontine.statut !== 'en_attente') throw new ErreurApi(409, 'Cette tontine a déjà démarré')
 
-    const membres = await client.query(
-      `SELECT utilisateur_id FROM adhesion WHERE tontine_id = $1`,
+    const { rows: membres } = await client.query(
+      `SELECT utilisateur_id, statut, ordre_inscription FROM adhesion WHERE tontine_id = $1`,
       [tontine.id],
     )
-    if (membres.rows.some((membre) => Number(membre.utilisateur_id) === Number(utilisateurId))) {
-      throw new ErreurApi(409, 'Vous faites déjà partie de cette tontine')
+    const dejaInscrit = membres.find((membre) => membre.utilisateur_id === utilisateurId)
+    if (dejaInscrit) {
+      throw new ErreurApi(409, dejaInscrit.statut === 'parti'
+        ? 'Vous avez quitté cette tontine : vous ne pouvez pas la rejoindre à nouveau'
+        : 'Vous faites déjà partie de cette tontine')
     }
-    const nombreInscrits = membres.rowCount
+    // Les membres partis avant le démarrage ne comptent plus
+    const nombreInscrits = membres.filter((membre) => membre.statut !== 'parti').length
     if (nombreInscrits >= tontine.nombre_membres) {
       throw new ErreurApi(409, 'Cette tontine est complète')
     }
+    const ordre = Math.max(0, ...membres.map((membre) => membre.ordre_inscription)) + 1
 
-    const adhesion = await ajouterMembre(client, tontine, utilisateurId, nombreInscrits + 1)
+    const adhesion = await ajouterMembre(client, tontine, utilisateurId, ordre)
 
     // Le dernier membre vient d'arriver : la tontine démarre
     const demarree = nombreInscrits + 1 === tontine.nombre_membres
@@ -148,7 +153,7 @@ export async function rejoindreTontine(utilisateurId, code) {
 // Démarre une tontine complète : crée le calendrier des tours (RG-08, RG-09).
 async function demarrerTontine(client, tontine) {
   const { rows: adhesions } = await client.query(
-    `SELECT id, ordre_inscription AS ordre FROM adhesion WHERE tontine_id = $1`,
+    `SELECT id, ordre_inscription AS ordre FROM adhesion WHERE tontine_id = $1 AND statut <> 'parti'`,
     [tontine.id],
   )
 
@@ -181,7 +186,7 @@ export async function listerMesTontines(utilisateurId) {
     `SELECT t.id, t.nom, t.montant_mensuel, t.nombre_membres, t.date_debut, t.type, t.statut,
             (t.responsable_id = $1) AS je_suis_responsable,
             EXISTS (SELECT 1 FROM adhesion a WHERE a.tontine_id = t.id AND a.utilisateur_id = $1) AS je_suis_membre,
-            (SELECT count(*)::int FROM adhesion a WHERE a.tontine_id = t.id) AS nombre_inscrits
+            (SELECT count(*)::int FROM adhesion a WHERE a.tontine_id = t.id AND a.statut <> 'parti') AS nombre_inscrits
        FROM tontine t
       WHERE t.responsable_id = $1
          OR t.suppleant_id = $1

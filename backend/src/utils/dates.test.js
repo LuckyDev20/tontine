@@ -29,3 +29,19 @@ import { aujourdhuiIso } from './dates.js'
 test('aujourdhuiIso', () => {
   assert.equal(aujourdhuiIso(new Date('2027-01-11T23:30:00Z')), '2027-01-11')
 })
+
+import { ajouterJours, formatDate } from './dates.js'
+
+test('ajouterJours passe d\'un mois à l\'autre', () => {
+  assert.equal(ajouterJours('2027-01-30', 3), '2027-02-02')
+  assert.equal(ajouterJours('2027-02-28', 1), '2027-03-01')
+})
+
+test('formatDate', () => {
+  assert.equal(formatDate('2027-01-11'), '11/01/2027')
+})
+
+test('ajouterMois accepte un nombre négatif', () => {
+  assert.equal(ajouterMois('2027-01-01', -1), '2026-12-01')
+  assert.equal(ajouterMois('2027-05-01', -1), '2027-04-01')
+})

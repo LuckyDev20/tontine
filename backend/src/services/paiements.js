@@ -10,11 +10,13 @@ import { calculerPenalite, estEnRetard } from './regles.js'
 // =====================================================================
 
 // Ce que l'on peut payer, et à qui :
-// - cotisation → au bénéficiaire du mois
-// - pénalité et caution → au responsable, qui les garde jusqu'à la fin du cycle
+// - cotisation → au bénéficiaire du mois (tant que le mois n'est pas traité comme impayé)
+// - pénalité et caution (ou sa reconstitution) → au responsable, qui les garde jusqu'à la fin du cycle
+// - dette → à son créancier (responsable, bénéficiaire, ou membre parti)
+// - versement → payé PAR le responsable (ou le suppléant) au membre concerné
 const DETTES = {
   cotisation: `
-    SELECT c.id, c.montant_du AS montant, c.statut IN ('due', 'impayee') AS payable,
+    SELECT c.id, c.montant_du AS montant, c.statut = 'due' AS payable,
            a.utilisateur_id AS debiteur_id, b.utilisateur_id AS destinataire_id, t.tontine_id
       FROM cotisation c
       JOIN adhesion a ON a.id = c.adhesion_id
@@ -29,12 +31,25 @@ const DETTES = {
       JOIN tontine tn ON tn.id = a.tontine_id
      WHERE pe.id = $1`,
   caution: `
-    SELECT ca.id, ca.montant, ca.statut = 'a_verser' AS payable,
+    SELECT ca.id, ca.montant - ca.montant_disponible AS montant, ca.statut IN ('a_verser', 'entamee') AS payable,
            a.utilisateur_id AS debiteur_id, tn.responsable_id AS destinataire_id, tn.id AS tontine_id
       FROM caution ca
       JOIN adhesion a ON a.id = ca.adhesion_id
       JOIN tontine tn ON tn.id = a.tontine_id
      WHERE ca.id = $1`,
+  dette: `
+    SELECT d.id, d.montant, d.statut = 'ouverte' AS payable,
+           a.utilisateur_id AS debiteur_id, d.creancier_id AS destinataire_id, d.tontine_id
+      FROM dette d
+      JOIN adhesion a ON a.id = d.debiteur_id
+     WHERE d.id = $1`,
+  versement: `
+    SELECT v.id, v.montant, v.statut = 'a_verser' AS payable,
+           tn.responsable_id AS debiteur_id, tn.suppleant_id AS debiteur_suppleant_id,
+           v.beneficiaire_id AS destinataire_id, v.tontine_id
+      FROM versement v
+      JOIN tontine tn ON tn.id = v.tontine_id
+     WHERE v.id = $1`,
 }
 
 // ---------------------------------------------------------------------------
@@ -45,8 +60,9 @@ export async function declarerPaiement(utilisateurId, { objet, objetId, moyen, r
     const { rows } = await client.query(DETTES[objet], [objetId])
     const dette = rows[0]
 
-    // On ne peut déclarer que ses propres paiements
-    if (!dette || dette.debiteur_id !== utilisateurId) {
+    // On ne peut déclarer que ses propres paiements (un versement : le responsable ou le suppléant)
+    const estDebiteur = dette && [dette.debiteur_id, dette.debiteur_suppleant_id].includes(utilisateurId)
+    if (!estDebiteur) {
       throw new ErreurApi(404, 'Paiement introuvable')
     }
     if (!dette.payable) throw new ErreurApi(409, 'Cette somme est déjà réglée')
@@ -138,13 +154,38 @@ async function confirmer(client, paiement, utilisateurId) {
 
   if (confirme.objet === 'cotisation') await reglerCotisation(client, confirme)
   if (confirme.objet === 'penalite') {
-    await client.query(`UPDATE penalite SET statut = 'payee' WHERE id = $1`, [confirme.objet_id])
-  }
-  if (confirme.objet === 'caution') {
-    await client.query(
-      `UPDATE caution SET statut = 'detenue', montant_disponible = montant WHERE id = $1`,
+    const { rows: penalites } = await client.query(
+      `UPDATE penalite SET statut = 'payee' WHERE id = $1 RETURNING adhesion_id`,
       [confirme.objet_id],
     )
+    await reactiverSiEnRegle(client, penalites[0].adhesion_id)
+  }
+  if (confirme.objet === 'caution') {
+    const { rows: cautions } = await client.query(
+      `UPDATE caution SET statut = 'detenue', montant_disponible = montant WHERE id = $1 RETURNING adhesion_id`,
+      [confirme.objet_id],
+    )
+    await reactiverSiEnRegle(client, cautions[0].adhesion_id)
+  }
+  if (confirme.objet === 'dette') {
+    const { rows: dettes } = await client.query(
+      `UPDATE dette SET statut = 'reglee', reglee_le = now() WHERE id = $1 RETURNING debiteur_id`,
+      [confirme.objet_id],
+    )
+    await reactiverSiEnRegle(client, dettes[0].debiteur_id)
+  }
+  if (confirme.objet === 'versement') {
+    const { rows: versements } = await client.query(
+      `UPDATE versement SET statut = 'verse', verse_le = now() WHERE id = $1 RETURNING motif, adhesion_concernee_id`,
+      [confirme.objet_id],
+    )
+    // Caution rendue en fin de cycle ou au départ
+    if (versements[0].motif === 'restitution_caution') {
+      await client.query(
+        `UPDATE caution SET statut = 'rendue', montant_disponible = 0 WHERE adhesion_id = $1`,
+        [versements[0].adhesion_concernee_id],
+      )
+    }
   }
 
   await journaliser(client, confirme, utilisateurId, 'paiement_confirme')
@@ -186,6 +227,19 @@ async function reglerCotisation(client, paiement) {
            WHERE tour_id = $1 AND statut NOT IN ('payee', 'payee_en_retard')
         )`,
     [cotisation.tour_id],
+  )
+}
+
+// Un membre suspendu redevient actif dès qu'il est en règle :
+// plus aucune dette, plus aucune pénalité due, et sa caution est complète (RG-34)
+async function reactiverSiEnRegle(client, adhesionId) {
+  await client.query(
+    `UPDATE adhesion a SET statut = 'actif'
+      WHERE a.id = $1 AND a.statut = 'suspendu'
+        AND NOT EXISTS (SELECT 1 FROM dette d WHERE d.debiteur_id = a.id AND d.statut = 'ouverte')
+        AND NOT EXISTS (SELECT 1 FROM penalite pe WHERE pe.adhesion_id = a.id AND pe.statut = 'due')
+        AND NOT EXISTS (SELECT 1 FROM caution ca WHERE ca.adhesion_id = a.id AND ca.statut IN ('a_verser', 'entamee'))`,
+    [adhesionId],
   )
 }
 

@@ -10,6 +10,9 @@ import {
   detailTontine,
 } from '../services/tontines.js'
 import { suiviDuMois } from '../services/suivi.js'
+import { cederTour, listerEchanges } from '../services/echanges.js'
+import { quitterTontine, designerSuppleant } from '../services/departs.js'
+import { schemaSuppleant } from '../services/schemas.js'
 
 export const routeTontines = Router()
 
@@ -51,4 +54,29 @@ routeTontines.get('/:id', async (requete, reponse) => {
 routeTontines.get('/:id/suivi', async (requete, reponse) => {
   const { id } = valider(schemaId, requete.params)
   reponse.json(await suiviDuMois(requete.utilisateurId, id))
+})
+
+// POST /api/tontines/:id/echanges — céder mon tour du mois prochain (RG-10)
+routeTontines.post('/:id/echanges', async (requete, reponse) => {
+  const { id } = valider(schemaId, requete.params)
+  reponse.status(201).json({ echange: await cederTour(requete.utilisateurId, id) })
+})
+
+// GET /api/tontines/:id/echanges — les échanges de tours de la tontine
+routeTontines.get('/:id/echanges', async (requete, reponse) => {
+  const { id } = valider(schemaId, requete.params)
+  reponse.json({ echanges: await listerEchanges(requete.utilisateurId, id) })
+})
+
+// POST /api/tontines/:id/quitter — quitter la tontine (RG-38, RG-39)
+routeTontines.post('/:id/quitter', async (requete, reponse) => {
+  const { id } = valider(schemaId, requete.params)
+  reponse.json(await quitterTontine(requete.utilisateurId, id))
+})
+
+// PUT /api/tontines/:id/suppleant — désigner le suppléant (RG-31g), réservé au responsable
+routeTontines.put('/:id/suppleant', async (requete, reponse) => {
+  const { id } = valider(schemaId, requete.params)
+  const { adhesionId } = valider(schemaSuppleant, requete.body)
+  reponse.json(await designerSuppleant(requete.utilisateurId, id, adhesionId))
 })

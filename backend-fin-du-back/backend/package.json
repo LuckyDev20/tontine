@@ -1,0 +1,26 @@
+{
+  "name": "e-tontine-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API de l'application E-Tontine",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env --watch src/server.js",
+    "start": "node --env-file=.env src/server.js",
+    "migrer": "node --env-file=.env src/db/migrer.js",
+    "test": "node --test",
+    "scenario": "node scripts/scenario.js",
+    "taches": "node --env-file=.env scripts/taches.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.0",
+    "zod": "^3.25.76"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

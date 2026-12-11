@@ -18,11 +18,22 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
 
 try {
   const bilan = await executerTachesDuJour(date)
+  const libelles = {
+    toursClotures: 'mois clôturés',
+    impayesTraites: 'impayés traités',
+    toursReportes: 'tours reportés (membre suspendu)',
+    toursOuverts: 'mois ouverts',
+    penalitesCreees: 'pénalités de retard',
+    commissionsCreees: 'commissions à reverser',
+    commissionsPrelevees: 'commissions prélevées sur caution',
+    echangesAnnules: 'échanges expirés',
+    cyclesTermines: 'cycles terminés',
+    notificationsEnvoyees: 'rappels et alertes',
+  }
   console.log(`Tâches du ${date} :`)
-  console.log(`  tours ouverts          : ${bilan.toursOuverts}`)
-  console.log(`  pénalités créées       : ${bilan.penalitesCreees}`)
-  console.log(`  tours clôturés         : ${bilan.toursClotures}`)
-  console.log(`  notifications envoyées : ${bilan.notificationsEnvoyees}`)
+  for (const [cle, nombre] of Object.entries(bilan)) {
+    console.log(`  ${(libelles[cle] ?? cle).padEnd(36, ' ')}: ${nombre}`)
+  }
 } finally {
   await pool.end()
 }

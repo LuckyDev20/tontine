@@ -85,8 +85,8 @@ export const schemaId = z.object({
 
 export const schemaDeclaration = z
   .object({
-    objet: z.enum(['cotisation', 'penalite', 'caution'], {
-      errorMap: () => ({ message: 'On peut déclarer le paiement d\'une cotisation, d\'une pénalité ou d\'une caution' }),
+    objet: z.enum(['cotisation', 'penalite', 'caution', 'dette', 'versement'], {
+      errorMap: () => ({ message: 'Type de paiement inconnu (cotisation, penalite, caution, dette ou versement)' }),
     }),
     objetId: z.number({ required_error: 'objetId est obligatoire' }).int().positive(),
     moyen: z.enum(['orange_money', 'moov_money', 'carte', 'especes'], {
@@ -102,4 +102,10 @@ export const schemaDeclaration = z
 
 export const schemaRejet = z.object({
   motif: z.string({ required_error: 'Indiquez pourquoi vous refusez ce paiement' }).trim().min(3).max(300),
+})
+
+// ----- Échanges, suppléant -----
+
+export const schemaSuppleant = z.object({
+  adhesionId: z.number({ required_error: 'adhesionId est obligatoire' }).int().positive(),
 })

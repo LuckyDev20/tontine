@@ -54,8 +54,13 @@ export async function suiviDuMois(utilisateurId, tontineId, aujourdhui = aujourd
                      WHERE p.objet = 'cotisation' AND p.objet_id = c.id
                        AND p.confirme_le IS NULL AND p.rejete_le IS NULL) AS paiement_en_attente,
             ca.id AS caution_id, ca.statut AS statut_caution, ca.montant AS montant_caution,
+            ca.montant_disponible AS caution_disponible,
             COALESCE((SELECT json_agg(json_build_object('id', pe.id, 'montant', pe.montant) ORDER BY pe.id)
-                        FROM penalite pe WHERE pe.adhesion_id = a.id AND pe.statut = 'due'), '[]') AS penalites_dues
+                        FROM penalite pe WHERE pe.adhesion_id = a.id AND pe.statut = 'due'), '[]') AS penalites_dues,
+            COALESCE((SELECT json_agg(json_build_object('id', d.id, 'montant', d.montant, 'motif', d.motif,
+                                                        'creancier', uc.prenom || ' ' || uc.nom) ORDER BY d.id)
+                        FROM dette d JOIN utilisateur uc ON uc.id = d.creancier_id
+                       WHERE d.debiteur_id = a.id AND d.statut = 'ouverte'), '[]') AS dettes_ouvertes
        FROM adhesion a
        JOIN utilisateur u ON u.id = a.utilisateur_id
        LEFT JOIN cotisation c ON c.adhesion_id = a.id AND c.tour_id = $2
@@ -90,5 +95,29 @@ export async function suiviDuMois(utilisateurId, tontineId, aujourdhui = aujourd
       }
     : undefined
 
-  return { tour, role, membres, resume }
+  // Le responsable voit ce qu'il doit lui-même verser (cautions, garanties, redistribution…)
+  let versementsAFaire
+  if (gestionnaire) {
+    const { rows: versements } = await pool.query(
+      `SELECT v.id, v.motif, v.montant, v.date_limite, u.prenom AS beneficiaire_prenom, u.nom AS beneficiaire_nom
+         FROM versement v JOIN utilisateur u ON u.id = v.beneficiaire_id
+        WHERE v.tontine_id = $1 AND v.statut = 'a_verser'
+          AND NOT EXISTS (SELECT 1 FROM paiement p WHERE p.objet = 'versement' AND p.objet_id = v.id
+                           AND p.confirme_le IS NULL AND p.rejete_le IS NULL)
+        ORDER BY v.date_limite NULLS LAST, v.id`,
+      [tontineId],
+    )
+    versementsAFaire = versements
+  }
+
+  // Ce que les autres me doivent (remboursements, impayés…)
+  const { rows: mesCreances } = await pool.query(
+    `SELECT d.id, d.motif, d.montant, u.prenom AS debiteur_prenom, u.nom AS debiteur_nom
+       FROM dette d JOIN adhesion a ON a.id = d.debiteur_id JOIN utilisateur u ON u.id = a.utilisateur_id
+      WHERE d.tontine_id = $1 AND d.creancier_id = $2 AND d.statut = 'ouverte'
+      ORDER BY d.id`,
+    [tontineId, utilisateurId],
+  )
+
+  return { tour, role, membres, resume, versements_a_faire: versementsAFaire, mes_creances: mesCreances }
 }
