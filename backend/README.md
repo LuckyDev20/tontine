@@ -52,7 +52,7 @@ npm test
 
 > Après une réinitialisation : les anciennes connexions sont fermées, et pendant 24 h il est impossible de confirmer ou refuser un paiement, de céder son tour ou de quitter une tontine (RG-44, RG-45).
 > En développement, sans `EMAIL_API_URL`, l'email est affiché dans le terminal du serveur.
-| GET | `/api/tontines` | **oui** | Mes tontines (gérées ou dont je suis membre) |
+| GET | `/api/tontines` | **oui** | Mes tontines (gérées ou dont je suis membre), avec le tour en cours, ma cotisation du mois, mon tour et le nombre de membres qui ont payé |
 | POST | `/api/tontines` | **oui** | Créer une tontine : `nom`, `montantMensuel`, `nombreMembres`, `moisDebut` (AAAA-MM), `type` (`simple` ou `garantie`), `responsableParticipe`, `accepterEngagement` |
 | GET | `/api/tontines/invitation/:code` | **oui** | Voir une tontine avant de la rejoindre |
 | POST | `/api/tontines/rejoindre` | **oui** | Rejoindre : `code`, `accepterEngagement: true`. Le dernier membre déclenche le démarrage et le calendrier |
@@ -71,6 +71,7 @@ npm test
 | PUT | `/api/tontines/:id/suppleant` | **oui** | Le responsable désigne son suppléant : `adhesionId` |
 | GET | `/api/notifications` | **oui** | Mes notifications (rappels, retards…) |
 | POST | `/api/notifications/lues` | **oui** | Tout marquer comme lu |
+| GET | `/api/notifications/compteurs` | **oui** | Les chiffres des pastilles : `notifications_non_lues`, `paiements_a_confirmer` |
 
 ## Tâches automatiques
 

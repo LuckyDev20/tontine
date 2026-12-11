@@ -28,4 +28,9 @@ Puis ouvrir http://localhost:5173. Les appels à `/api` sont transmis au backend
 
 - E1 Bienvenue, E2 Inscription, E3 Connexion
 - E17 Mot de passe oublié, demande de code par email, E18 Nouveau mot de passe
-- E4 Mes tontines (version de départ)
+- E4 Mes tontines (cartes avec statut du mois, progression pour le responsable)
+- Barre de navigation avec pastilles : Mes tontines, À confirmer, Notifications
+- Créer une tontine, puis partager le lien d'invitation (WhatsApp ou copie)
+- Rejoindre : coller le lien ou le code, puis E5 (aperçu, engagement, confirmation)
+- À confirmer : « J'ai reçu » ou « Pas reçu » (avec motif)
+- Notifications

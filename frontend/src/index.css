@@ -504,3 +504,419 @@ input {
   align-items: center;
   gap: 12px;
 }
+
+/* ==========================================================================
+   Étape 4 : Mes tontines, navigation, créer, rejoindre, notifications
+   ========================================================================== */
+
+.pile--large {
+  gap: 16px;
+}
+
+/* Les écrans avec la barre en bas gardent de la place pour elle */
+.page--nav {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* En-tête « flèche + titre » sur une ligne (E5) */
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.entete .bouton-retour {
+  margin: 0 0 0 -8px;
+}
+
+.entete-accueil {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lien--discret {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texte-discret);
+  cursor: pointer;
+}
+
+.texte-petit--fonce {
+  color: var(--texte-courant);
+}
+
+.texte-petit--attention {
+  margin-top: 4px;
+  color: var(--jaune-texte);
+}
+
+/* ----- Barre de navigation ----- */
+
+.navigation {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom); /* barre de l'iPhone */
+  background: var(--fond-carte);
+  border-top: 1px solid var(--bordure);
+}
+
+.navigation__onglet {
+  flex: 1;
+  max-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--texte-discret);
+  text-decoration: none;
+}
+
+.navigation__onglet.active {
+  color: var(--bleu);
+}
+
+.navigation__icone {
+  position: relative;
+  display: grid;
+}
+
+.navigation__pastille {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* ----- Badges de statut ----- */
+
+.badge {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge--paye { background: var(--vert-clair); color: #166534; }
+.badge--en_attente { background: var(--jaune-clair); color: var(--jaune-texte); }
+.badge--a_payer { background: var(--bleu-clair); color: var(--bleu-fonce); }
+.badge--en_retard { background: var(--rouge-clair); color: #991b1b; }
+.badge--impaye { background: var(--rouge); color: #fff; }
+
+/* ----- Cartes de tontine ----- */
+
+.carte--tontine {
+  gap: 10px;
+  padding: 17px;
+}
+
+.carte__haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.carte__titre {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--texte-titre);
+}
+
+.encadre {
+  padding: 10px 16px;
+  border-radius: var(--rayon);
+}
+
+.encadre--a-payer { background: #ffedd5; }
+.encadre--retard { background: var(--rouge-clair); }
+.encadre--info { background: var(--bleu-clair); }
+
+.encadre__titre {
+  font-weight: 600;
+  line-height: 1.4;
+  color: #9a3412;
+}
+
+.encadre--retard .encadre__titre { color: #991b1b; }
+.encadre--info .encadre__titre { color: var(--bleu-fonce); }
+
+.encadre__texte {
+  font-size: 13px;
+  color: #9a3412;
+}
+
+.encadre--info .encadre__texte { color: var(--bleu-fonce); }
+
+.progression {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progression__barre {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bleu-clair);
+  overflow: hidden;
+}
+
+.progression__barre span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--bleu);
+  transition: width 0.4s;
+}
+
+.vide {
+  text-align: center;
+  padding: 24px 16px;
+}
+
+/* ----- Créer une tontine ----- */
+
+.choix {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choix legend {
+  margin-bottom: 6px;
+}
+
+.choix__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+.choix__option input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--bleu);
+}
+
+.choix__option > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choix__option--actif {
+  border-color: var(--bleu);
+  box-shadow: 0 0 0 1px var(--bleu);
+}
+
+.choix__option--desactive {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Bloc orange « Votre engagement » (E5) */
+.engagement {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--rayon-carte);
+  background: #ffedd5;
+  color: #9a3412;
+  font-size: 13px;
+}
+
+.engagement__titre {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.engagement ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.engagement .case {
+  margin-top: 4px;
+  color: #9a3412;
+}
+
+.case--grande {
+  font-size: 15px;
+  align-items: center;
+}
+
+.case--grande input {
+  accent-color: var(--bleu);
+}
+
+/* Écran « Tontine créée » */
+.succes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 32px;
+  text-align: center;
+}
+
+.succes__icone {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--vert-clair);
+  color: var(--vert);
+}
+
+.lien-invitation {
+  font-weight: 600;
+  color: var(--bleu);
+  word-break: break-all;
+  user-select: all; /* un appui sélectionne tout le lien */
+}
+
+.bouton--whatsapp {
+  background: #25d366;
+  color: #fff;
+}
+
+.bouton--whatsapp:hover {
+  background: #1ebe5b;
+}
+
+.bouton--danger {
+  background: var(--rouge);
+  color: #fff;
+}
+
+/* ----- Rejoindre (E5) ----- */
+
+.apercu {
+  gap: 8px;
+  padding: 17px;
+}
+
+.lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 6px 0 8px;
+}
+
+.lignes div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lignes dt {
+  font-size: 13px;
+  color: var(--texte-discret);
+}
+
+.lignes dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  color: var(--texte-titre);
+}
+
+/* ----- Notifications et paiements ----- */
+
+.notification {
+  position: relative;
+  color: var(--texte-titre);
+}
+
+.notification--nouvelle {
+  border-color: var(--bleu);
+  background: #f8fbff;
+}
+
+.notification--nouvelle::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bleu);
+}
+
+.paiement {
+  gap: 6px;
+}
+
+.paiement .grille-2 {
+  margin-top: 8px;
+}
+
+.paiement__montant {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--texte-titre);
+}
+
+.reference {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  color: var(--texte-courant);
+}
+
+.zone-texte {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-carte);
+  font-size: 16px;
+  resize: vertical;
+}
+
+.zone-texte:focus {
+  border-color: var(--bleu);
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--bleu);
+}

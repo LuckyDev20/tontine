@@ -186,15 +186,36 @@ async function demarrerTontine(client, tontine) {
 // Mes tontines : celles que je gère et celles dont je suis membre
 // ---------------------------------------------------------------------------
 export async function listerMesTontines(utilisateurId) {
+  // Pour chaque tontine, on ajoute ce que l'écran « Mes tontines » affiche sur la carte :
+  // le tour en cours, ma cotisation du mois, mon tour, et combien de membres ont payé.
+  // LEFT JOIN LATERAL : pour chaque tontine, on va chercher SON tour en cours (s'il y en a un).
   const { rows } = await pool.query(
-    `SELECT t.id, t.nom, t.montant_mensuel, t.nombre_membres, t.date_debut, t.type, t.statut,
+    `SELECT t.id, t.nom, t.montant_mensuel, t.nombre_membres, t.date_debut, t.jour_limite, t.type, t.statut,
             (t.responsable_id = $1) AS je_suis_responsable,
-            EXISTS (SELECT 1 FROM adhesion a WHERE a.tontine_id = t.id AND a.utilisateur_id = $1) AS je_suis_membre,
-            (SELECT count(*)::int FROM adhesion a WHERE a.tontine_id = t.id AND a.statut <> 'parti') AS nombre_inscrits
+            (a.id IS NOT NULL) AS je_suis_membre,
+            a.statut AS mon_statut,
+            (SELECT count(*)::int FROM adhesion x WHERE x.tontine_id = t.id AND x.statut <> 'parti') AS nombre_inscrits,
+            (SELECT count(*)::int FROM tour z WHERE z.tontine_id = t.id AND z.statut <> 'supprime') AS nombre_tours,
+            tc.numero AS tour_numero, tc.mois AS tour_mois, tc.date_limite,
+            mt.mois AS mon_tour_mois,
+            c.montant_du AS ma_cotisation_montant,
+            c.statut AS ma_cotisation_statut,
+            EXISTS (SELECT 1 FROM paiement p
+                     WHERE p.objet = 'cotisation' AND p.objet_id = c.id
+                       AND p.confirme_le IS NULL AND p.rejete_le IS NULL) AS ma_cotisation_declaree,
+            (SELECT count(*)::int FROM cotisation k
+              WHERE k.tour_id = tc.id AND k.statut IN ('payee', 'payee_en_retard')) AS cotisations_payees,
+            (SELECT count(*)::int FROM cotisation k WHERE k.tour_id = tc.id) AS cotisations_total
        FROM tontine t
-      WHERE t.responsable_id = $1
-         OR t.suppleant_id = $1
-         OR EXISTS (SELECT 1 FROM adhesion a WHERE a.tontine_id = t.id AND a.utilisateur_id = $1)
+       LEFT JOIN adhesion a ON a.tontine_id = t.id AND a.utilisateur_id = $1
+       LEFT JOIN LATERAL (
+              SELECT z.id, z.numero, z.mois, z.date_limite FROM tour z
+               WHERE z.tontine_id = t.id AND z.statut = 'en_cours'
+               ORDER BY z.numero DESC LIMIT 1
+            ) tc ON true
+       LEFT JOIN cotisation c ON c.tour_id = tc.id AND c.adhesion_id = a.id
+       LEFT JOIN tour mt ON mt.beneficiaire_id = a.id AND mt.statut <> 'supprime'
+      WHERE t.responsable_id = $1 OR t.suppleant_id = $1 OR a.id IS NOT NULL
       ORDER BY t.cree_le DESC`,
     [utilisateurId],
   )

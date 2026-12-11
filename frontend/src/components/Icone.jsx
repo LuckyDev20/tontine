@@ -59,6 +59,18 @@ const TRACES = {
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </>
   ),
+  maison: (
+    <>
+      <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+    </>
+  ),
+  coche: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M8 12l3 3 5-6" />
+    </>
+  ),
+  valide: <path d="M5 12l5 5 9-10" />,
   info: (
     <>
       <circle cx="12" cy="12" r="9" />

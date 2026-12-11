@@ -21,3 +21,11 @@ export function formaterCode(saisie) {
 export function formaterMontant(montant) {
   return `${new Intl.NumberFormat('fr-FR').format(montant)} F`
 }
+
+// Retrouve le code dans ce que l'utilisateur colle : le lien entier ou juste le code
+export function extraireCode(saisie) {
+  const texte = saisie.trim()
+  const depuisLien = texte.match(/rejoindre\/([A-Za-z0-9]{8})/)
+  if (depuisLien) return depuisLien[1].toUpperCase()
+  return /^[A-Za-z0-9]{8}$/.test(texte) ? texte.toUpperCase() : null
+}
