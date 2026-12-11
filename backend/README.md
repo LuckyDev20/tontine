@@ -12,7 +12,12 @@ API Node.js + Express, base de données PostgreSQL.
    ```bash
    copy .env.example .env
    ```
-   Puis ouvrir `.env` et remplacer `MOT_DE_PASSE_ICI` par le mot de passe de l'utilisateur PostgreSQL `tontine_app`.
+   Puis ouvrir `.env` et remplacer :
+   - `MOT_DE_PASSE_ICI` par le mot de passe de l'utilisateur PostgreSQL `tontine_app` ;
+   - `REMPLACE_PAR_UNE_LONGUE_CLE_ALEATOIRE` par une clé générée avec :
+     ```bash
+     node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+     ```
 
    ⚠️ Si le mot de passe contient des caractères spéciaux, il faut les **encoder** dans l'adresse :
    `@` → `%40`, `:` → `%3A`, `/` → `%2F`, `#` → `%23`, `?` → `%3F`, `&` → `%26`, `%` → `%25`.
@@ -27,6 +32,23 @@ API Node.js + Express, base de données PostgreSQL.
    ```
 5. Vérifier : ouvrir http://localhost:3000/api/sante
 
+## Tests
+
+```bash
+npm test
+```
+
+## Routes de l'API
+
+| Méthode | Route | Protégée | Rôle |
+|---|---|---|---|
+| GET | `/api/sante` | non | Vérifie que l'API et la base fonctionnent |
+| POST | `/api/auth/inscription` | non | Crée un compte : `telephone`, `nom`, `prenom`, `motDePasse`, `email` (facultatif) |
+| POST | `/api/auth/connexion` | non | Se connecter : `telephone`, `motDePasse`. Renvoie un jeton |
+| GET | `/api/auth/moi` | **oui** | Renvoie l'utilisateur connecté |
+
+Une route protégée exige l'en-tête `Authorization: Bearer <jeton>`.
+
 ## Organisation
 
 ```
@@ -34,7 +56,10 @@ src/
 ├── server.js            Démarre le serveur
 ├── app.js               Application Express : middlewares et routes
 ├── config.js            Lit et vérifie la configuration (.env)
-├── routes/              Les routes de l'API
+├── routes/              Les routes de l'API (reçoivent la requête, renvoient la réponse)
+├── services/            La logique métier et l'accès à la base
+├── middlewares/         Traitements communs (ex. vérifier qu'on est connecté)
+├── utils/               Outils : erreurs, validation, téléphone (+ leurs tests)
 └── db/
     ├── pool.js          Connexion à PostgreSQL
     ├── migrer.js        Applique les migrations

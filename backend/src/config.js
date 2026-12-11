@@ -10,7 +10,14 @@ function lire(nom, valeurParDefaut) {
   return valeur
 }
 
+const jwtSecret = lire('JWT_SECRET')
+if (jwtSecret.length < 32 || jwtSecret.startsWith('REMPLACE')) {
+  throw new Error('JWT_SECRET doit être une clé aléatoire d\'au moins 32 caractères (voir .env.example).')
+}
+
 export const config = {
   port: Number(lire('PORT', '3000')),
   databaseUrl: lire('DATABASE_URL'),
+  jwtSecret,
+  jwtDuree: lire('JWT_DUREE', '7d'),
 }
