@@ -34,3 +34,6 @@ Puis ouvrir http://localhost:5173. Les appels à `/api` sont transmis au backend
 - Rejoindre : coller le lien ou le code, puis E5 (aperçu, engagement, confirmation)
 - À confirmer : « J'ai reçu » ou « Pas reçu » (avec motif)
 - Notifications
+- E7 Une tontine : onglets Ce mois (à payer, mon tour, caution, dettes, suivi du responsable), Calendrier, Membres
+- « J'ai payé » : déclarer un paiement Orange Money / Moov Money / espèces avec la référence du SMS
+- E19 Code pour un membre qui a oublié son mot de passe (responsable)

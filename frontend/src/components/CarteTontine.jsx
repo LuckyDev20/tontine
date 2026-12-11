@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Badge } from './Badge.jsx'
 import { formaterMontant } from '../utils/format.js'
 import { formaterJourMois, formaterMoisAnnee } from '../utils/dates.js'
@@ -16,19 +17,19 @@ export function CarteTontine({ tontine: t }) {
 
   if (t.statut === 'en_attente') {
     return (
-      <article className="carte carte--tontine">
+      <Link to={`/tontines/${t.id}`} className="carte carte--tontine carte--lien">
         <h2 className="carte__titre">{t.nom}</h2>
         <p className="texte-petit">
           En attente des membres : {t.nombre_inscrits} inscrit{t.nombre_inscrits > 1 ? 's' : ''} sur {t.nombre_membres}
         </p>
-      </article>
+      </Link>
     )
   }
 
   const pourcentage = t.cotisations_total ? Math.round((t.cotisations_payees / t.cotisations_total) * 100) : 0
 
   return (
-    <article className="carte carte--tontine">
+    <Link to={`/tontines/${t.id}`} className="carte carte--tontine carte--lien">
       <div className="carte__haut">
         <h2 className="carte__titre">{t.nom}</h2>
         {statut && <Badge statut={statut} />}
@@ -36,6 +37,13 @@ export function CarteTontine({ tontine: t }) {
       <p className="texte-petit">{infos.join(' · ')}</p>
 
       {t.statut === 'terminee' && <p className="texte-petit">Cycle terminé.</p>}
+
+      {/* Tout le monde est inscrit, mais le premier mois n'a pas encore commencé */}
+      {t.statut === 'en_cours' && !t.tour_numero && (
+        <p className="texte-petit texte-petit--fonce">
+          Tout le monde est inscrit · premier tour en {formaterMoisAnnee(t.date_debut)}
+        </p>
+      )}
 
       {/* Encadré orange : ce que j'ai à payer ce mois-ci */}
       {aPayer && (
@@ -70,6 +78,6 @@ export function CarteTontine({ tontine: t }) {
           </p>
         </div>
       )}
-    </article>
+    </Link>
   )
 }

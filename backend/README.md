@@ -57,7 +57,7 @@ npm test
 | GET | `/api/tontines/invitation/:code` | **oui** | Voir une tontine avant de la rejoindre |
 | POST | `/api/tontines/rejoindre` | **oui** | Rejoindre : `code`, `accepterEngagement: true`. Le dernier membre déclenche le démarrage et le calendrier |
 | GET | `/api/tontines/:id` | **oui** | Détail : informations, membres et calendrier des tours |
-| GET | `/api/tontines/:id/suivi` | **oui** | Paiements du mois : tous les membres pour le responsable (avec téléphones et liste à relancer), sa propre ligne pour un membre |
+| GET | `/api/tontines/:id/suivi` | **oui** | Paiements du mois : tous les membres pour le responsable (avec téléphones et liste à relancer), sa propre ligne pour un membre ; `compte_du_mois` (combien ont payé, visible par tous) ; ce qui est déjà déclaré et en attente de confirmation (`en_attente`) |
 | POST | `/api/paiements` | **oui** | Déclarer un paiement : `objet` (`cotisation`, `penalite`, `caution`, `dette`, `versement`), `objetId`, `moyen`, `reference` |
 | GET | `/api/paiements/a-confirmer` | **oui** | Les paiements que je dois confirmer |
 | POST | `/api/paiements/:id/confirmer` | **oui** | Confirmer la réception |

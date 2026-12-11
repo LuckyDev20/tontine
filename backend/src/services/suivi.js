@@ -56,11 +56,14 @@ export async function suiviDuMois(utilisateurId, tontineId, aujourdhui = aujourd
             ca.id AS caution_id, ca.statut AS statut_caution, ca.montant AS montant_caution,
             ca.montant_disponible AS caution_disponible,
             ca.montant - ca.montant_disponible AS caution_a_verser,
-            COALESCE((SELECT json_agg(json_build_object('id', pe.id, 'montant', pe.montant) ORDER BY pe.id)
+            EXISTS (SELECT 1 FROM paiement p WHERE p.objet = 'caution' AND p.objet_id = ca.id AND p.confirme_le IS NULL AND p.rejete_le IS NULL) AS caution_paiement_en_attente,
+            COALESCE((SELECT json_agg(json_build_object('id', pe.id, 'montant', pe.montant,
+                                                         'en_attente', EXISTS (SELECT 1 FROM paiement p WHERE p.objet = 'penalite' AND p.objet_id = pe.id AND p.confirme_le IS NULL AND p.rejete_le IS NULL)) ORDER BY pe.id)
                         FROM penalite pe WHERE pe.adhesion_id = a.id AND pe.statut = 'due'), '[]') AS penalites_dues,
             COALESCE((SELECT json_agg(json_build_object('id', d.id, 'montant', d.montant, 'motif', d.motif,
                                                         'creancier', uc.prenom || ' ' || uc.nom,
-                                                        'creancier_telephone', uc.telephone) ORDER BY d.id)
+                                                        'creancier_telephone', uc.telephone,
+                                                        'en_attente', EXISTS (SELECT 1 FROM paiement p WHERE p.objet = 'dette' AND p.objet_id = d.id AND p.confirme_le IS NULL AND p.rejete_le IS NULL)) ORDER BY d.id)
                         FROM dette d JOIN utilisateur uc ON uc.id = d.creancier_id
                        WHERE d.debiteur_id = a.id AND d.statut = 'ouverte'), '[]') AS dettes_ouvertes
        FROM adhesion a
@@ -136,6 +139,17 @@ export async function suiviDuMois(utilisateurId, tontineId, aujourdhui = aujourd
     }
   }
 
+  // Combien de membres ont payé ce mois-ci : visible par tous, sans dire qui (RG-24b)
+  let compteDuMois
+  if (tour?.statut === 'en_cours') {
+    const { rows: compte } = await pool.query(
+      `SELECT count(*) FILTER (WHERE statut IN ('payee', 'payee_en_retard'))::int AS payes, count(*)::int AS total
+         FROM cotisation WHERE tour_id = $1`,
+      [tour.id],
+    )
+    compteDuMois = compte[0]
+  }
+
   // Ce que les autres me doivent (remboursements, impayés…)
   const { rows: mesCreances } = await pool.query(
     `SELECT d.id, d.motif, d.montant, u.prenom AS debiteur_prenom, u.nom AS debiteur_nom
@@ -145,5 +159,8 @@ export async function suiviDuMois(utilisateurId, tontineId, aujourdhui = aujourd
     [tontineId, utilisateurId],
   )
 
-  return { tour, role, membres, resume, payer_a: payerA, versements_a_faire: versementsAFaire, mes_creances: mesCreances }
+  return {
+    tour, role, membres, resume, compte_du_mois: compteDuMois,
+    payer_a: payerA, versements_a_faire: versementsAFaire, mes_creances: mesCreances,
+  }
 }

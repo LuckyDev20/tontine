@@ -42,3 +42,19 @@ export const LIBELLES_MOYEN = {
   carte: 'Carte',
   especes: 'Espèces',
 }
+
+// La "situation" calculée par le backend (suivi du mois) → le badge à afficher
+export const BADGE_DE_SITUATION = {
+  a_payer: 'a_payer',
+  en_retard: 'en_retard',
+  en_attente_confirmation: 'en_attente',
+  payee: 'paye',
+  impayee: 'impaye',
+}
+
+// Badge de la caution (RG-32, RG-33)
+export function badgeCaution(membre) {
+  if (membre.statut_caution === 'detenue' || membre.statut_caution === 'rendue') return 'paye'
+  if (membre.caution_paiement_en_attente) return 'en_attente'
+  return 'a_payer'
+}

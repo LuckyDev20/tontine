@@ -33,3 +33,9 @@ export function moisProchain(date = new Date()) {
   const suivant = new Date(date.getFullYear(), date.getMonth() + 1, 1)
   return `${suivant.getFullYear()}-${String(suivant.getMonth() + 1).padStart(2, '0')}`
 }
+
+// Nombre de jours entre aujourd'hui et une date "AAAA-MM-JJ" (négatif si elle est passée)
+export function joursJusqua(iso, aujourdhui = aujourdhuiIso()) {
+  const unJour = 24 * 60 * 60 * 1000
+  return Math.round((lire(iso) - lire(aujourdhui)) / unJour)
+}

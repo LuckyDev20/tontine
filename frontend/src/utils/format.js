@@ -29,3 +29,14 @@ export function extraireCode(saisie) {
   if (depuisLien) return depuisLien[1].toUpperCase()
   return /^[A-Za-z0-9]{8}$/.test(texte) ? texte.toUpperCase() : null
 }
+
+// "+22670123456" → "70 12 34 56" (numéro burkinabè) ; les autres numéros restent tels quels
+export function afficherTelephone(numero) {
+  if (!numero) return ''
+  return numero.startsWith('+226') ? formaterTelephone(numero.slice(4)) : numero
+}
+
+// Lien qui ouvre WhatsApp sur la conversation avec ce numéro, avec un message prérempli
+export function lienWhatsApp(numero, texte) {
+  return `https://wa.me/${numero.replace(/\D/g, '')}?text=${encodeURIComponent(texte)}`
+}

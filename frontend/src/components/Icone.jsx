@@ -70,6 +70,22 @@ const TRACES = {
       <path d="M8 12l3 3 5-6" />
     </>
   ),
+  fermer: <path d="M6 6l12 12M18 6L6 18" />,
+  cadeau: (
+    <>
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" />
+      <path d="M12 8C10.5 4 7 4 7 6s3 2 5 2c2 0 5 0 5-2s-3.5-2-5 2" />
+    </>
+  ),
+  telephone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
+  message: <path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z" />,
+  cle: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="M10.8 12.2L19 4M16 7l2 2M14 9l2 2" />
+    </>
+  ),
   valide: <path d="M5 12l5 5 9-10" />,
   info: (
     <>

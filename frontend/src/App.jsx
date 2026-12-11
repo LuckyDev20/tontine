@@ -13,6 +13,8 @@ import Rejoindre from './pages/Rejoindre.jsx'
 import RejoindreCode from './pages/RejoindreCode.jsx'
 import Notifications from './pages/Notifications.jsx'
 import AConfirmer from './pages/AConfirmer.jsx'
+import Tontine from './pages/Tontine.jsx'
+import CodeMembre from './pages/CodeMembre.jsx'
 
 // La carte des écrans de l'application : à chaque adresse, son écran.
 export default function App() {
@@ -22,12 +24,14 @@ export default function App() {
       <Route path="/" element={<RouteProtegee><AvecNavigation><Accueil /></AvecNavigation></RouteProtegee>} />
       <Route path="/a-confirmer" element={<RouteProtegee><AvecNavigation><AConfirmer /></AvecNavigation></RouteProtegee>} />
       <Route path="/notifications" element={<RouteProtegee><AvecNavigation><Notifications /></AvecNavigation></RouteProtegee>} />
+      <Route path="/tontines/:id" element={<RouteProtegee><AvecNavigation><Tontine /></AvecNavigation></RouteProtegee>} />
 
       {/* Autres écrans réservés aux personnes connectées */}
       <Route path="/creer" element={<RouteProtegee><CreerTontine /></RouteProtegee>} />
       <Route path="/rejoindre" element={<RouteProtegee><Rejoindre /></RouteProtegee>} />
       {/* ":code" est un paramètre : /rejoindre/K7MPQ2XA → code = "K7MPQ2XA" (lu avec useParams) */}
       <Route path="/rejoindre/:code" element={<RouteProtegee><RejoindreCode /></RouteProtegee>} />
+      <Route path="/tontines/:id/membres/:adhesionId/code" element={<RouteProtegee><CodeMembre /></RouteProtegee>} />
 
       {/* Écrans pour les personnes NON connectées (sinon, retour à l'accueil) */}
       <Route path="/bienvenue" element={<RoutePublique><Bienvenue /></RoutePublique>} />
