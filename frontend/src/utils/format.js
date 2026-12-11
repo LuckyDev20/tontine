@@ -1,0 +1,23 @@
+// Fonctions d'affichage et de saisie, sans React : faciles à tester.
+
+// "70123456" → "70 12 34 56" (8 chiffres au plus, comme au Burkina Faso)
+export function formaterTelephone(saisie) {
+  const chiffres = saisie.replace(/\D/g, '').slice(0, 8)
+  return chiffres.replace(/(\d{2})(?=\d)/g, '$1 ')
+}
+
+// Numéro complet envoyé à l'API : "70 12 34 56" → "+22670123456"
+export function telephoneComplet(saisie) {
+  return `+226${saisie.replace(/\D/g, '')}`
+}
+
+// "482913" → "482 913"
+export function formaterCode(saisie) {
+  const chiffres = saisie.replace(/\D/g, '').slice(0, 6)
+  return chiffres.length > 3 ? `${chiffres.slice(0, 3)} ${chiffres.slice(3)}` : chiffres
+}
+
+// 25000 → "25 000 F"
+export function formaterMontant(montant) {
+  return `${new Intl.NumberFormat('fr-FR').format(montant)} F`
+}
