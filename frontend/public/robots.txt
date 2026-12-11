@@ -1,0 +1,6 @@
+# Les robots des moteurs de recherche peuvent visiter le site.
+# Les pages derrière la connexion ne contiennent rien d'utile pour eux : on leur indique la page d'accueil.
+User-agent: *
+Allow: /
+
+Sitemap: https://ebf-tontine.vercel.app/sitemap.xml
