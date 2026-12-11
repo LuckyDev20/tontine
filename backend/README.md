@@ -46,6 +46,11 @@ npm test
 | POST | `/api/auth/inscription` | non | Crée un compte : `telephone`, `nom`, `prenom`, `motDePasse`, `email` (facultatif) |
 | POST | `/api/auth/connexion` | non | Se connecter : `telephone`, `motDePasse`. Renvoie un jeton |
 | GET | `/api/auth/moi` | **oui** | Renvoie l'utilisateur connecté |
+| GET | `/api/tontines` | **oui** | Mes tontines (gérées ou dont je suis membre) |
+| POST | `/api/tontines` | **oui** | Créer une tontine : `nom`, `montantMensuel`, `nombreMembres`, `moisDebut` (AAAA-MM), `type` (`simple` ou `garantie`), `responsableParticipe`, `accepterEngagement` |
+| GET | `/api/tontines/invitation/:code` | **oui** | Voir une tontine avant de la rejoindre |
+| POST | `/api/tontines/rejoindre` | **oui** | Rejoindre : `code`, `accepterEngagement: true`. Le dernier membre déclenche le démarrage et le calendrier |
+| GET | `/api/tontines/:id` | **oui** | Détail : informations, membres et calendrier des tours |
 
 Une route protégée exige l'en-tête `Authorization: Bearer <jeton>`.
 

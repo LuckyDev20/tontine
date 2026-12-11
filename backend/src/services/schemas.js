@@ -31,3 +31,52 @@ export const schemaConnexion = z.object({
   telephone,
   motDePasse: z.string({ required_error: 'Le mot de passe est obligatoire' }).min(1),
 })
+
+// ----- Tontines -----
+
+export const schemaCreationTontine = z
+  .object({
+    nom: z.string().trim().min(2, 'Le nom doit contenir au moins 2 caractères').max(100),
+    montantMensuel: z
+      .number({ required_error: 'Le montant mensuel est obligatoire', invalid_type_error: 'Le montant doit être un nombre' })
+      .int('Le montant doit être un nombre entier de francs CFA')
+      .min(500, 'Le montant mensuel minimum est de 500 F')
+      .max(10_000_000, 'Le montant mensuel maximum est de 10 000 000 F'),
+    nombreMembres: z
+      .number({ required_error: 'Le nombre de membres est obligatoire' })
+      .int()
+      .min(2, 'Il faut au moins 2 membres')
+      .max(100, 'Une tontine ne peut pas dépasser 100 membres'),
+    // Mois de début, au format "AAAA-MM" (exemple : "2027-01")
+    moisDebut: z
+      .string({ required_error: 'Le mois de début est obligatoire' })
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Le mois de début doit être au format AAAA-MM')
+      .transform((mois) => `${mois}-01`),
+    type: z.enum(['garantie', 'simple'], { errorMap: () => ({ message: 'Le type doit être "garantie" ou "simple"' }) }),
+    responsableParticipe: z.boolean().default(false), // RG-04
+    accepterEngagement: z.boolean().optional(),
+  })
+  // S'il participe, le responsable accepte l'engagement comme tous les membres (RG-37)
+  .refine((donnees) => !donnees.responsableParticipe || donnees.accepterEngagement === true, {
+    message: 'Pour participer à votre tontine, vous devez accepter l\'engagement',
+    path: ['accepterEngagement'],
+  })
+
+const code = z
+  .string({ required_error: 'Le code d\'invitation est obligatoire' })
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z0-9]{8}$/, 'Le code d\'invitation contient 8 lettres ou chiffres')
+
+export const schemaCode = z.object({ code })
+
+export const schemaRejoindre = z.object({
+  code,
+  accepterEngagement: z.literal(true, {
+    errorMap: () => ({ message: 'Vous devez accepter l\'engagement pour rejoindre la tontine' }),
+  }),
+})
+
+export const schemaId = z.object({
+  id: z.coerce.number().int().positive('Identifiant invalide'),
+})
